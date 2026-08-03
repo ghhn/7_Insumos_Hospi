@@ -82,7 +82,7 @@ export async function POST(req: Request) {
         if (!restantesOld.rowCount || restantesOld.rowCount === 0) {
           // Si el grupo viejo se quedó vacío, lo borramos
           const codeResO = await client.query('SELECT codigo_estandar FROM insumos_estandarizados_c WHERE id = $1', [oldFk]);
-          if (codeResO.rowCount > 0) {
+          if (codeResO.rowCount && codeResO.rowCount > 0) {
             // TRANSFERIMOS las vinculaciones al nuevo grupo en lugar de borrarlas
             await client.query('UPDATE mapeo_vinculacion SET codigo_insumo = $1 WHERE codigo_insumo = $2', [codigo_estandar, codeResO.rows[0].codigo_estandar]);
           }
@@ -156,7 +156,7 @@ export async function DELETE(req: Request) {
         if (!restantes.rowCount || restantes.rowCount === 0) {
           // 4a. Si no queda ninguno, borrar el estándar padre para no dejar basura
           const codeRes = await client.query('SELECT codigo_estandar FROM insumos_estandarizados_c WHERE id = $1', [fk]);
-          if (codeRes.rowCount > 0) {
+          if (codeRes.rowCount && codeRes.rowCount > 0) {
             await client.query('DELETE FROM mapeo_vinculacion WHERE codigo_insumo = $1', [codeRes.rows[0].codigo_estandar]);
           }
           await client.query('DELETE FROM insumos_estandarizados_c WHERE id = $1', [fk]);
