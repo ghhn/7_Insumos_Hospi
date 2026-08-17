@@ -79,7 +79,7 @@ export async function POST(req: Request) {
           WHERE a.codigo_estandar_fk = $1
         `, [oldFk]);
 
-        if ((restantesOld.rowCount ?? 0) === 0) {
+        if (!restantesOld.rowCount || restantesOld.rowCount === 0) {
           // Si el grupo viejo se quedó vacío, lo borramos
           const codeResO = await client.query('SELECT codigo_estandar FROM insumos_estandarizados_c WHERE id = $1', [oldFk]);
           if ((codeResO.rowCount ?? 0) > 0) {
@@ -139,7 +139,7 @@ export async function DELETE(req: Request) {
       // 1. Obtener a qué estándar pertenece
       const fkRes = await client.query('SELECT codigo_estandar_fk FROM agrupacion_insumos_c WHERE numero_insumo_original = $1', [numero]);
       
-      if ((fkRes.rowCount ?? 0) > 0) {
+      if (fkRes.rowCount && fkRes.rowCount > 0) {
         const fk = fkRes.rows[0].codigo_estandar_fk;
 
         // 2. Eliminar la vinculación
@@ -153,7 +153,7 @@ export async function DELETE(req: Request) {
           WHERE a.codigo_estandar_fk = $1
         `, [fk]);
 
-        if ((restantes.rowCount ?? 0) === 0) {
+        if (!restantes.rowCount || restantes.rowCount === 0) {
           // 4a. Si no queda ninguno, borrar el estándar padre para no dejar basura
           const codeRes = await client.query('SELECT codigo_estandar FROM insumos_estandarizados_c WHERE id = $1', [fk]);
           if ((codeRes.rowCount ?? 0) > 0) {
